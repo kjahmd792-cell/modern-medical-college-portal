@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>الكلية العصرية للعلوم الطبية والتقنية</title>
+  </head>
+  <body>
+    <script>
+      const pages = new Set([
+        "home",
+        "courses",
+        "external-courses",
+        "course-details",
+        "classroom",
+        "exams",
+        "analytics",
+        "dashboard",
+      ]);
+      const segment = location.pathname.split("/").filter(Boolean)[0] || "home";
+      const page = pages.has(segment) ? segment : "home";
+
+      fetch(`/${page}/index.html`)
+        .then((response) => {
+          if (!response.ok) throw new Error(`Page failed to load: ${response.status}`);
+          return response.text();
+        })
+        .then((html) => {
+          document.open();
+          document.write(html);
+          document.close();
+        })
+        .catch(() => {
+          document.body.innerHTML =
+            '<main style="font-family:system-ui;padding:40px;text-align:center"><h1>تعذّر تحميل الصفحة</h1><p>يرجى إعادة المحاولة.</p></main>';
+        });
+    </script>
+  </body>
+</html>
