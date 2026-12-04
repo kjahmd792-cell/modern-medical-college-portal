@@ -1,5 +1,6 @@
 import { createElement, useMemo } from "react";
 import type { ReactNode } from "react";
+import { CourseCard } from "./CourseCard";
 
 type LegacyContentProps = {
   markup: string;
@@ -21,11 +22,33 @@ function reactProps(element: Element): Record<string, string> {
 }
 
 function LegacyBlock({ element }: LegacyBlockProps) {
+  if (element.tagName.toLowerCase() === "react-course-card") {
+    return (
+      <CourseCard className={element.getAttribute("class") || ""} markup={element.innerHTML} />
+    );
+  }
   const tagName = element.tagName.toLowerCase();
   return createElement(tagName, {
     ...reactProps(element),
     dangerouslySetInnerHTML: { __html: element.innerHTML },
   });
+}
+
+function LegacyNode({ element }: LegacyBlockProps) {
+  if (!element.querySelector("react-course-card")) return <LegacyBlock element={element} />;
+
+  const children = Array.from(element.childNodes).map((node, index) => {
+    if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
+    if (node.nodeType !== Node.ELEMENT_NODE) return null;
+    const child = node as Element;
+    return child.querySelector("react-course-card") ? (
+      <LegacyNode key={`${child.tagName}-${index}`} element={child} />
+    ) : (
+      <LegacyBlock key={`${child.tagName}-${index}`} element={child} />
+    );
+  });
+
+  return createElement(element.tagName.toLowerCase(), reactProps(element), children);
 }
 
 function useLegacyBlocks(markup: string) {
@@ -40,7 +63,7 @@ function LegacyMainBlocks({ markup }: LegacyContentProps) {
   return (
     <>
       {blocks.map((element, index) => (
-        <LegacyBlock key={`${element.tagName}-${index}`} element={element} />
+        <LegacyNode key={`${element.tagName}-${index}`} element={element} />
       ))}
     </>
   );
@@ -51,7 +74,10 @@ export function HomePage({ markup }: LegacyContentProps) {
 }
 
 export function CoursesPage({ markup }: LegacyContentProps) {
-  return <LegacyMainBlocks markup={markup} />;
+  const firstCardMarked = markup
+    .replace(/<article\b([^>]*)>/i, "<react-course-card$1>")
+    .replace("</article>", "</react-course-card>");
+  return <LegacyMainBlocks markup={firstCardMarked} />;
 }
 
 export function ExternalCoursesPage({ markup }: LegacyContentProps) {
