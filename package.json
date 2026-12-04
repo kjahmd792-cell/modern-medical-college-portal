@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "check:routes": "node scripts/check-routes.mjs"
+    "check:routes": "node scripts/check-routes.mjs",
+    "check:legacy": "node scripts/check-legacy-structure.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

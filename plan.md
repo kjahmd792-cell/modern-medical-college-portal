@@ -13,6 +13,7 @@
 - `src/SharedShell.tsx` يحتوي مكونات الرأس والتذييل والغلاف المشتركة، بينما تبقى HTML الداخلية الأصلية دون إعادة تصميم.
 - `src/pages/LegacyContent.tsx` يسجل مكونات React مستقلة لكل صفحة، ويحوّل عناصر `main` الأصلية إلى عناصر React مع الحفاظ على الوسوم والخصائص.
 - `scripts/check-routes.mjs` ينفذ فحص HTTP سريعًا للمسارات الثمانية ومصادرها الأصلية وسجل Webdev.
+- `scripts/check-legacy-structure.mjs` يثبت أن البنية الأصلية لكل صفحة ما زالت تحتوي `header/main/footer` وخصائص `main` الأساسية قبل أي تفكيك إضافي.
 - `public/legacy/<route>/` يحتوي صفحات المستودع الأصلية دون إعادة كتابة تصميمها.
 - `public/local.css` و`public/site.js` والأصول الأصلية تبقى مصدر الواجهة المرئية.
 
