@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { SharedShell } from "./SharedShell";
+import { LegacyPageContent } from "./pages/LegacyContent";
 
 const pageTitles: Record<string, string> = {
   home: "الرئيسية",
@@ -28,6 +29,7 @@ type PreparedPage = {
   containerClass: string;
   headerClass: string;
   headerMarkup: string;
+  mainClass: string;
   mainMarkup: string;
   footerClass: string;
   footerMarkup: string;
@@ -56,6 +58,7 @@ function prepareBody(html: string, page: string): PreparedPage {
       containerClass: "",
       headerClass: "",
       headerMarkup: "",
+      mainClass: "",
       mainMarkup: "",
       footerClass: "",
       footerMarkup: "",
@@ -68,6 +71,7 @@ function prepareBody(html: string, page: string): PreparedPage {
     containerClass: container.getAttribute("class") || "",
     headerClass: header.getAttribute("class") || "",
     headerMarkup: rewriteAssetPaths(header.innerHTML),
+    mainClass: main.getAttribute("class") || "",
     mainMarkup: rewriteAssetPaths(main.innerHTML),
     footerClass: footer.getAttribute("class") || "",
     footerMarkup: rewriteAssetPaths(footer.innerHTML),
@@ -145,7 +149,8 @@ export function LegacyPage({ page }: { page: string }) {
       containerClass={preparedPage.containerClass}
       headerClass={preparedPage.headerClass}
       headerMarkup={preparedPage.headerMarkup}
-      mainMarkup={preparedPage.mainMarkup}
+      mainClass={preparedPage.mainClass}
+      mainContent={<LegacyPageContent page={page} markup={preparedPage.mainMarkup} />}
       footerClass={preparedPage.footerClass}
       footerMarkup={preparedPage.footerMarkup}
     />

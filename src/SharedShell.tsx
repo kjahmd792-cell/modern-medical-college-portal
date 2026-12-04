@@ -1,8 +1,11 @@
+import type { ReactNode } from "react";
+
 type SharedShellProps = {
   containerClass: string;
   headerClass: string;
   headerMarkup: string;
-  mainMarkup: string;
+  mainClass: string;
+  mainContent: ReactNode;
   footerClass: string;
   footerMarkup: string;
 };
@@ -19,14 +22,15 @@ export function SharedShell({
   containerClass,
   headerClass,
   headerMarkup,
-  mainMarkup,
+  mainClass,
+  mainContent,
   footerClass,
   footerMarkup,
 }: SharedShellProps) {
   return (
     <div className={containerClass}>
       <SharedHeader className={headerClass} html={headerMarkup} />
-      <main dangerouslySetInnerHTML={{ __html: mainMarkup }} />
+      <main className={mainClass}>{mainContent}</main>
       <SharedFooter className={footerClass} html={footerMarkup} />
     </div>
   );
