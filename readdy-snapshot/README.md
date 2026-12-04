@@ -16,6 +16,19 @@
 - `pages/*-rendered.md`: نص الصفحات بعد تشغيل JavaScript في المتصفح.
 - `pages/classroom-rendered-after-jitsi.html`: DOM مرسوم لغرفة المحاضرات بعد فتح Jitsi.
 - `analysis/`: روابط الصور وتقارير الأحجام والتحليل.
+- `local-app/`: نسخة محلية قابلة للتشغيل من صفحات Readdy، مع خادم SPA وأصول الصور المحلية.
+
+## التشغيل المحلي
+
+لتشغيل نسخة Readdy محليًا دون تعديل تطبيق `medportal` الأساسي:
+
+```bash
+cd readdy-snapshot/local-app
+pnpm prepare
+pnpm dev
+```
+
+ثم افتح `http://127.0.0.1:4178/`. المسارات `/courses` و`/classroom` و`/exams` و`/analytics` و`/dashboard` مدعومة أيضًا. تبقى خدمة Jitsi الخارجية مطلوبة عند دخول غرفة المحاضرة.
 
 ## حدود النسخة
 

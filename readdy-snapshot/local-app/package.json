@@ -1,0 +1,11 @@
+{
+  "name": "readdy-snapshot-local",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "node prepare-local.mjs",
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}
