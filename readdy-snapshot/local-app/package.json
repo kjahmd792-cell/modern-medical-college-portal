@@ -1,11 +1,20 @@
 {
-  "name": "readdy-snapshot-local",
-  "version": "1.0.0",
+  "name": "readdy-snapshot-local-source",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "prepare": "node prepare-local.mjs",
-    "dev": "node server.mjs",
-    "start": "node server.mjs"
-  }
+    "dev": "vite --host 127.0.0.1 --port 4178",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4178",
+    "legacy": "node server.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.0.0",
+    "vite": "^8.1.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {}
 }

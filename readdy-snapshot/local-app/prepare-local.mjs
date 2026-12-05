@@ -53,7 +53,7 @@ const html = `<!doctype html>
   </body>
 </html>
 `;
-await writeFile(resolve(appDir, 'index.html'), html);
+await writeFile(resolve(appDir, 'legacy-index.html'), html);
 
 console.log(`Prepared local Readdy app in ${appDir}`);
 console.log(`Replaced ${imageMap.size} remote image URLs with local files.`);
