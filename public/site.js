@@ -1,3 +1,4 @@
+(() => {
 const routes = {
   الرئيسية: "/home/",
   المقررات: "/courses/",
@@ -476,3 +477,4 @@ document.querySelectorAll("button").forEach((button) => {
   if (handled.has(button) || button.type === "submit" || button.disabled) return;
   on(button, "click", () => toast("تم تنفيذ الإجراء"));
 });
+})();

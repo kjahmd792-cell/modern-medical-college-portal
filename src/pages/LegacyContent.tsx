@@ -9,12 +9,31 @@ type LegacyBlockProps = {
   element: Element;
 };
 
-function reactProps(element: Element): Record<string, string> {
-  const props: Record<string, string> = {};
+function cssPropertyName(name: string) {
+  return name.startsWith("--")
+    ? name
+    : name.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+}
+
+function reactStyle(element: Element): Record<string, string> {
+  const style: Record<string, string> = {};
+  for (const declaration of element.getAttribute("style")?.split(";") ?? []) {
+    const separator = declaration.indexOf(":");
+    if (separator < 0) continue;
+    const property = declaration.slice(0, separator).trim();
+    const value = declaration.slice(separator + 1).trim();
+    if (property && value) style[cssPropertyName(property)] = value;
+  }
+  return style;
+}
+
+function reactProps(element: Element): Record<string, unknown> {
+  const props: Record<string, unknown> = {};
   for (const attribute of Array.from(element.attributes)) {
     if (attribute.name === "class") props.className = attribute.value;
     else if (attribute.name === "for") props.htmlFor = attribute.value;
     else if (attribute.name === "tabindex") props.tabIndex = attribute.value;
+    else if (attribute.name === "style") props.style = reactStyle(element);
     else props[attribute.name] = attribute.value;
   }
   return props;
