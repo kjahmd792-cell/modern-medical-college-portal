@@ -10,6 +10,10 @@ const routes = {
 
 const pageRoute = document.body.dataset.page || "home";
 const pagePath = `/${pageRoute}/`;
+const navigate = (href) => {
+  if (typeof window.__medportalNavigate === "function") window.__medportalNavigate(href);
+  else location.href = href;
+};
 const handled = new WeakSet();
 const byText = (selector, value) =>
   [...document.querySelectorAll(selector)].find((node) => node.textContent.trim().includes(value));
@@ -126,7 +130,7 @@ const headerSearch = document.querySelector("header form");
 on(headerSearch, "submit", (event) => {
   event.preventDefault();
   const value = headerSearch.querySelector("input")?.value.trim() || "";
-  location.href = `/courses/${value ? `?q=${encodeURIComponent(value)}` : ""}`;
+  navigate(`/courses/${value ? `?q=${encodeURIComponent(value)}` : ""}`);
 });
 
 const notificationButton = document.querySelector('header button[aria-label="التنبيهات"]');
@@ -169,13 +173,13 @@ if (mobileButton) {
 // Course catalogue path switching.
 const academicPath = byText("button", "مقرر أكاديمي لطلاب الكلية");
 const externalPath = byText("button", "دورة تدريبية للمتدربين من خارج الكلية");
-on(academicPath, "click", () => (location.href = "/courses/"));
-on(externalPath, "click", () => (location.href = "/external-courses/"));
+on(academicPath, "click", () => navigate("/courses/"));
+on(externalPath, "click", () => navigate("/external-courses/"));
 allByText("button", "مقررات طلاب الكلية").forEach((button) =>
-  on(button, "click", () => (location.href = "/courses/")),
+  on(button, "click", () => navigate("/courses/")),
 );
 allByText("button", "دورات المتدربين من خارج الكلية").forEach((button) =>
-  on(button, "click", () => (location.href = "/external-courses/")),
+  on(button, "click", () => navigate("/external-courses/")),
 );
 
 if (pageRoute === "external-courses") {
@@ -434,9 +438,9 @@ if (pageRoute === "analytics") {
       "تقرير تحليلات الأداء السريري\\nالمعدل التراكمي: 3.87 من 4.00\\nدقة التشخيص: 91.6%\\nالترتيب: 7 من 186",
     ),
   );
-  on(byText("button", "ابدأ حزمة المراجعة"), "click", () => (location.href = "/exams/"));
-  on(byText("button", "احجز مقعدك"), "click", () => (location.href = "/classroom/"));
-  on(byText("button", "افتح ملف الحالات"), "click", () => (location.href = "/dashboard/"));
+  on(byText("button", "ابدأ حزمة المراجعة"), "click", () => navigate("/exams/"));
+  on(byText("button", "احجز مقعدك"), "click", () => navigate("/classroom/"));
+  on(byText("button", "افتح ملف الحالات"), "click", () => navigate("/dashboard/"));
   on(byText("button", "عرض الكل"), "click", () => toast("تم عرض سجل الأنشطة الكامل"));
 }
 

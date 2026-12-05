@@ -17,10 +17,25 @@ function pageFromPath(pathname: string) {
   return pages.has(segment) ? segment : 'home'
 }
 
+type AppWindow = Window & {
+  __medportalNavigate?: (href: string) => void
+}
+
 export function App() {
   const [page, setPage] = useState(() => pageFromPath(window.location.pathname))
 
   useEffect(() => {
+    const navigate = (href: string) => {
+      const url = new URL(href, window.location.href)
+      if (url.origin !== window.location.origin) return
+
+      const segment = url.pathname.split('/').filter(Boolean)[0] || 'home'
+      if (!pages.has(segment) && url.pathname !== '/') return
+
+      window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`)
+      setPage(pageFromPath(url.pathname))
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
     const onPopState = () => setPage(pageFromPath(window.location.pathname))
     const onClick = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0) return
@@ -34,19 +49,18 @@ export function App() {
 
       const url = new URL(href, window.location.href)
       if (url.origin !== window.location.origin) return
-
-      const nextPage = pageFromPath(url.pathname)
       if (!pages.has(url.pathname.split('/').filter(Boolean)[0] || 'home') && url.pathname !== '/') return
 
       event.preventDefault()
-      window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`)
-      setPage(nextPage)
-      window.scrollTo({ top: 0, behavior: 'auto' })
+      navigate(`${url.pathname}${url.search}${url.hash}`)
     }
 
+    const appWindow = window as AppWindow
+    appWindow.__medportalNavigate = navigate
     window.addEventListener('popstate', onPopState)
     document.addEventListener('click', onClick)
     return () => {
+      delete appWindow.__medportalNavigate
       window.removeEventListener('popstate', onPopState)
       document.removeEventListener('click', onClick)
     }
