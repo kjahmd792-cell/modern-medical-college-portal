@@ -144,3 +144,7 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# Web assets must be stored as regular Git blobs so the managed preview can serve them.
+public/legacy/**/*.jpeg -filter -diff -merge -text
+public/legacy/**/*.webp -filter -diff -merge -text
