@@ -51,7 +51,12 @@ export function frontendAssets() {
     config(config) {
       root = path.resolve(config.root || '.')
       outDir = path.resolve(root, config.build?.outDir || 'dist')
-      excludedDirectories = new Set([outDir, path.resolve(root, config.publicDir || 'public')])
+      excludedDirectories = new Set([
+        outDir,
+        path.resolve(root, config.publicDir || 'public'),
+        // Readdy is retained as a comparison/reference snapshot, not as app input.
+        path.resolve(root, 'readdy-snapshot'),
+      ])
       return {
         build: {
           rollupOptions: {
@@ -65,7 +70,12 @@ export function frontendAssets() {
     configResolved(config) {
       root = config.root
       outDir = path.resolve(root, config.build.outDir)
-      excludedDirectories = new Set([outDir, config.publicDir])
+      excludedDirectories = new Set([
+        outDir,
+        config.publicDir,
+        // Keep the reference snapshot out of the production asset graph.
+        path.resolve(root, 'readdy-snapshot'),
+      ])
     },
     async writeBundle() {
       for (const file of currentAssets(root, excludedDirectories)) {

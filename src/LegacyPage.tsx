@@ -22,7 +22,9 @@ const stylesheetNames = [
 ];
 
 function legacyStyles(page: string) {
-  return stylesheetNames.map((name) => `/legacy/${page}/assets/css/${name}`).concat("/local.css");
+  // These files are byte-identical across all legacy pages. A shared URL lets
+  // the browser reuse the same CSS cache when the user moves between routes.
+  return stylesheetNames.map((name) => `/legacy/shared/assets/css/${name}`).concat("/local.css");
 }
 
 type PreparedPage = {
@@ -40,6 +42,10 @@ type PreparedPage = {
 function prepareBody(html: string, page: string): PreparedPage {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script").forEach((script) => script.remove());
+  parsed.querySelectorAll("img").forEach((image, index) => {
+    image.setAttribute("decoding", "async");
+    if (index > 1 && !image.hasAttribute("loading")) image.setAttribute("loading", "lazy");
+  });
 
   const rewriteAssetPaths = (value: string) =>
     value
