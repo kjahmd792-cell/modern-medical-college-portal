@@ -1,6 +1,5 @@
 import { createElement, useMemo } from "react";
 import type { ReactNode } from "react";
-import { CourseCard } from "./CourseCard";
 
 type LegacyContentProps = {
   markup: string;
@@ -22,11 +21,6 @@ function reactProps(element: Element): Record<string, string> {
 }
 
 function LegacyBlock({ element }: LegacyBlockProps) {
-  if (element.tagName.toLowerCase() === "react-course-card") {
-    return (
-      <CourseCard className={element.getAttribute("class") || ""} markup={element.innerHTML} />
-    );
-  }
   const tagName = element.tagName.toLowerCase();
   return createElement(tagName, {
     ...reactProps(element),
@@ -74,10 +68,7 @@ export function HomePage({ markup }: LegacyContentProps) {
 }
 
 export function CoursesPage({ markup }: LegacyContentProps) {
-  const firstCardMarked = markup
-    .replace(/<article\b([^>]*)>/i, "<react-course-card$1>")
-    .replace("</article>", "</react-course-card>");
-  return <LegacyMainBlocks markup={firstCardMarked} />;
+  return <LegacyMainBlocks markup={markup} />;
 }
 
 export function ExternalCoursesPage({ markup }: LegacyContentProps) {

@@ -91,6 +91,19 @@ export function LegacyPage({ page }: { page: string }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const links = legacyStyles("home").map((href) => {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.dataset.legacyStyle = "shared";
+      document.head.appendChild(link);
+      return link;
+    });
+
+    return () => links.forEach((link) => link.remove());
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     setPreparedPage(null);
     setError("");
@@ -113,18 +126,8 @@ export function LegacyPage({ page }: { page: string }) {
         if (!cancelled) setError("تعذّر تحميل الصفحة الأصلية.");
       });
 
-    const links = legacyStyles(page).map((href) => {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = href;
-      link.dataset.legacyStyle = page;
-      document.head.appendChild(link);
-      return link;
-    });
-
     return () => {
       cancelled = true;
-      links.forEach((link) => link.remove());
       document
         .querySelectorAll(`script[data-legacy-script="${page}"]`)
         .forEach((script) => script.remove());
