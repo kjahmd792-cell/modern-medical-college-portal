@@ -36,6 +36,9 @@ type PreparedPage = {
   title: string;
 };
 
+const preparedPageCache = new Map<string, PreparedPage>();
+const preparedPageRequests = new Map<string, Promise<PreparedPage>>();
+
 function prepareBody(html: string, page: string): PreparedPage {
   const parsed = new DOMParser().parseFromString(html, "text/html");
   parsed.querySelectorAll("script").forEach((script) => script.remove());
@@ -104,14 +107,26 @@ export function LegacyPage({ page }: { page: string }) {
     let cancelled = false;
     setPreparedPage(null);
     setError("");
-    fetch(`/legacy/${page}/index.html`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.text();
-      })
-      .then((html) => {
+    const cached = preparedPageCache.get(page);
+    const request =
+      cached !== undefined
+        ? Promise.resolve(cached)
+        : (preparedPageRequests.get(page) ??
+          fetch(`/legacy/${page}/index.html`)
+            .then((response) => {
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              return response.text();
+            })
+            .then((html) => {
+              const prepared = prepareBody(html, page);
+              preparedPageCache.set(page, prepared);
+              return prepared;
+            })
+            .finally(() => preparedPageRequests.delete(page)));
+    if (cached === undefined) preparedPageRequests.set(page, request);
+    request
+      .then((prepared) => {
         if (cancelled) return;
-        const prepared = prepareBody(html, page);
         document.title = prepared.title;
         document.documentElement.lang = "ar";
         document.documentElement.dir = "rtl";
