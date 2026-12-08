@@ -14,17 +14,15 @@ const pageTitles: Record<string, string> = {
 };
 
 const stylesheetNames = [
-  "css2-2.css",
-  "all.min.css",
+  "css2-1.css",
   "remixicon.min.css",
-  "index-ldWOwiY8.css",
-  "css2.css",
+  "medportal.css",
 ];
 
 function legacyStyles(page: string) {
   // These files are byte-identical across all legacy pages. A shared URL lets
   // the browser reuse the same CSS cache when the user moves between routes.
-  return stylesheetNames.map((name) => `/legacy/shared/assets/css/${name}`).concat("/local.css");
+  return stylesheetNames.map((name) => `/legacy/shared/assets/css/${name}`);
 }
 
 type PreparedPage = {
