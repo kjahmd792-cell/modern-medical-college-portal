@@ -9,6 +9,8 @@ const routes = {
 };
 
 const pageRoute = document.body.dataset.page || "home";
+if (window.__medportalSitePage === pageRoute) return;
+window.__medportalSitePage = pageRoute;
 const pagePath = `/${pageRoute}/`;
 const navigate = (href) => {
   if (typeof window.__medportalNavigate === "function") window.__medportalNavigate(href);
@@ -354,7 +356,7 @@ if (pageRoute === "classroom") {
   const initialSendButton = document.querySelector('button[aria-label="إرسال"]');
   if (initialSendButton) handled.add(initialSendButton);
   ["الميكروفون", "الكاميرا", "البث", "مشاركة الشاشة", "رفع اليد"].forEach((label) => {
-    const button = byText("button", label);
+    const button = document.querySelector(`button[aria-label="${label}"]`) || byText("button", label);
     on(button, "click", () => {
       const active = button.classList.toggle("local-selected");
       button.setAttribute("aria-pressed", String(active));

@@ -161,7 +161,22 @@ try {
     await assertNoErrors(browserErrors, `${test.from} button ${test.label}`);
   }
 
-  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length} buttons.`);
+  browserErrors.length = 0;
+  await page.goto(`${baseUrl}/classroom/`, { waitUntil: "networkidle" });
+  await waitForRoute(page, "/classroom/");
+  const microphone = page.locator('button[aria-label="الميكروفون"]');
+  await microphone.click();
+  if ((await microphone.getAttribute("aria-pressed")) !== "true") {
+    throw new Error("Classroom microphone control did not toggle");
+  }
+  const participants = page.getByRole("button", { name: "المشاركون" });
+  await participants.click();
+  if (!(await participants.getAttribute("class"))?.includes("local-selected")) {
+    throw new Error("Classroom participant tab did not activate");
+  }
+  await assertNoErrors(browserErrors, "classroom React controls");
+
+  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length + 2} buttons and classroom controls.`);
 } finally {
   await browser.close();
   if (server) {

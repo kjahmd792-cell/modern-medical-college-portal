@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { SharedShell } from "./SharedShell";
+
+const ClassroomPage = lazy(() => import("./pages/ClassroomPage").then((module) => ({ default: module.ClassroomPage })));
 
 const pageTitles: Record<string, string> = {
   home: "الرئيسية",
@@ -147,9 +149,9 @@ export function LegacyPage({ page }: { page: string }) {
   }, [page]);
 
   useEffect(() => {
-    if (!preparedPage || error) return;
+    if (!preparedPage || error || page === "classroom") return;
     const script = document.createElement("script");
-    script.src = "/site.js";
+    script.src = "/site.js?v=3";
     script.dataset.legacyScript = page;
     document.body.appendChild(script);
     return () => script.remove();
@@ -165,13 +167,16 @@ export function LegacyPage({ page }: { page: string }) {
   if (preparedPage.fallbackMarkup)
     return <div dangerouslySetInnerHTML={{ __html: preparedPage.fallbackMarkup }} />;
 
+  const isClassroom = page === "classroom";
+
   return (
     <SharedShell
       containerClass={preparedPage.containerClass}
       headerClass={preparedPage.headerClass}
       headerMarkup={preparedPage.headerMarkup}
       mainClass={preparedPage.mainClass}
-      mainMarkup={preparedPage.mainMarkup}
+      mainMarkup={isClassroom ? undefined : preparedPage.mainMarkup}
+      mainContent={isClassroom ? <Suspense fallback={null}><ClassroomPage /></Suspense> : undefined}
       footerClass={preparedPage.footerClass}
       footerMarkup={preparedPage.footerMarkup}
     />
