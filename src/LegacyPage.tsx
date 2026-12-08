@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { SharedShell } from "./SharedShell";
-import { LegacyPageContent } from "./pages/LegacyContent";
 
 const pageTitles: Record<string, string> = {
   home: "الرئيسية",
@@ -157,7 +156,7 @@ export function LegacyPage({ page }: { page: string }) {
       headerClass={preparedPage.headerClass}
       headerMarkup={preparedPage.headerMarkup}
       mainClass={preparedPage.mainClass}
-      mainContent={<LegacyPageContent page={page} markup={preparedPage.mainMarkup} />}
+      mainMarkup={preparedPage.mainMarkup}
       footerClass={preparedPage.footerClass}
       footerMarkup={preparedPage.footerMarkup}
     />
