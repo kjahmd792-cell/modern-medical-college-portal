@@ -74,7 +74,13 @@ const browser = await (async () => {
 
 const page = await browser.newPage();
 const browserErrors = [];
+const legacyHtmlRequests = [];
 page.on("pageerror", (error) => browserErrors.push(`pageerror: ${error.message}`));
+page.on("request", (request) => {
+  if (/\/legacy\/[^/]+\/index\.html(?:$|\?)/.test(new URL(request.url()).pathname + new URL(request.url()).search)) {
+    legacyHtmlRequests.push(request.url());
+  }
+});
 page.on("console", (message) => {
   if (message.type() === "error") {
     const location = message.location().url;
@@ -108,6 +114,10 @@ try {
     if (contentLength <= 100) throw new Error(`${route} rendered too little content`);
     if (imageCount === 0) throw new Error(`${route} rendered no images`);
     await assertNoErrors(browserErrors, route);
+  }
+
+  if (legacyHtmlRequests.length > 0) {
+    throw new Error(`React pages requested legacy HTML:\n${legacyHtmlRequests.join("\n")}`);
   }
 
   const anchorTests = [

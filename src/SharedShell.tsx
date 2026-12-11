@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+import { SharedFooter as ReactSharedFooter, SharedHeader as ReactSharedHeader } from "./SharedChrome";
 
 type SharedShellProps = {
+  page?: string;
   containerClass: string;
   headerClass: string;
   headerMarkup: string;
@@ -20,6 +22,7 @@ export function SharedFooter({ className, html }: { className: string; html: str
 }
 
 export function SharedShell({
+  page,
   containerClass,
   headerClass,
   headerMarkup,
@@ -31,13 +34,13 @@ export function SharedShell({
 }: SharedShellProps) {
   return (
     <div className={containerClass}>
-      <SharedHeader className={headerClass} html={headerMarkup} />
+      {page ? <ReactSharedHeader page={page} /> : <SharedHeader className={headerClass} html={headerMarkup} />}
       {mainMarkup !== undefined ? (
         <main className={mainClass} dangerouslySetInnerHTML={{ __html: mainMarkup }} />
       ) : (
         <main className={mainClass}>{mainContent}</main>
       )}
-      <SharedFooter className={footerClass} html={footerMarkup} />
+      {page ? <ReactSharedFooter page={page} /> : <SharedFooter className={footerClass} html={footerMarkup} />}
     </div>
   );
 }
