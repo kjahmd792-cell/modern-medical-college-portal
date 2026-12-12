@@ -10,6 +10,7 @@ const pageTitles: Record<string, string> = {
   exams: "الاختبارات",
   analytics: "التحليلات",
   dashboard: "لوحة الإنجاز",
+  settings: "الإعدادات",
 };
 
 type StaticPageProps = { page: string };
@@ -23,6 +24,7 @@ const pageComponents: Record<string, ReturnType<typeof lazy>> = {
   exams: lazy(() => import("./pages/static/ExamsPage").then((module) => ({ default: module.ExamsPage }))),
   analytics: lazy(() => import("./pages/static/AnalyticsPage").then((module) => ({ default: module.AnalyticsPage }))),
   dashboard: lazy(() => import("./pages/static/DashboardPage").then((module) => ({ default: module.DashboardPage }))),
+  settings: lazy(() => import("./pages/SettingsPage").then((module) => ({ default: module.SettingsPage }))),
 };
 
 const containerClass = "flex min-h-screen flex-col bg-background-50";
@@ -35,9 +37,6 @@ export function LegacyPage({ page }: StaticPageProps) {
 
   useEffect(() => {
     document.title = `الكلية العصرية | ${pageTitles[page] ?? pageTitles.home}`;
-    document.documentElement.lang = "ar";
-    document.documentElement.dir = "rtl";
-    document.documentElement.className = "dark";
     document.body.dataset.page = page;
   }, [page]);
 

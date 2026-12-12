@@ -13,6 +13,7 @@ const routes = [
   "/exams/",
   "/analytics/",
   "/dashboard/",
+  "/settings/",
 ];
 
 const pageNames = new Set(routes.map((route) => route.split("/").filter(Boolean)[0] || "home"));
@@ -130,6 +131,7 @@ try {
     { from: "/classroom/", href: "/exams/", to: "/exams/" },
     { from: "/exams/", href: "/analytics/", to: "/analytics/" },
     { from: "/analytics/", href: "/dashboard/", to: "/dashboard/" },
+    { from: "/dashboard/", href: "/settings/", to: "/settings/" },
   ];
 
   for (const test of anchorTests) {
@@ -186,7 +188,26 @@ try {
   }
   await assertNoErrors(browserErrors, "classroom React controls");
 
-  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length + 2} buttons and classroom controls.`);
+  browserErrors.length = 0;
+  await page.goto(`${baseUrl}/settings/`, { waitUntil: "networkidle" });
+  await waitForRoute(page, "/settings/");
+  const lightTheme = page.getByRole("button", { name: /الوضع الفاتح|Light mode/ }).first();
+  await lightTheme.click();
+  if ((await page.evaluate(() => document.documentElement.classList.contains("dark")))) {
+    throw new Error("Settings light theme control did not remove dark mode");
+  }
+  if ((await page.evaluate(() => localStorage.getItem("medportal-theme"))) !== "light") {
+    throw new Error("Settings theme choice was not persisted");
+  }
+  const english = page.getByRole("button", { name: "English" }).first();
+  await english.click();
+  const documentPreferences = await page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, language: localStorage.getItem("medportal-language") }));
+  if (documentPreferences.lang !== "en" || documentPreferences.dir !== "ltr" || documentPreferences.language !== "en") {
+    throw new Error("Settings language choice was not applied and persisted");
+  }
+  await assertNoErrors(browserErrors, "settings React controls");
+
+  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length + 4} buttons and classroom controls.`);
 } finally {
   await browser.close();
   if (server) {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LegacyPage } from './LegacyPage'
+import { applyPreferences } from './preferences'
 
 const pages = new Set([
   'home',
@@ -10,6 +11,7 @@ const pages = new Set([
   'exams',
   'analytics',
   'dashboard',
+  'settings',
 ])
 
 function pageFromPath(pathname: string) {
@@ -23,6 +25,10 @@ type AppWindow = Window & {
 
 export function App() {
   const [page, setPage] = useState(() => pageFromPath(window.location.pathname))
+
+  useEffect(() => {
+    applyPreferences()
+  }, [])
 
   useEffect(() => {
     const navigate = (href: string) => {
