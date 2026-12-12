@@ -23,6 +23,7 @@ const server = ownsServer
   ? spawn("pnpm", ["dev", "--host", "127.0.0.1", "--port", "4179"], {
       stdio: ["ignore", "pipe", "pipe"],
       env: { ...process.env, BROWSER: "none" },
+      detached: true,
     })
   : null;
 
@@ -211,8 +212,10 @@ try {
 } finally {
   await browser.close();
   if (server) {
-    server.kill("SIGTERM");
-    await delay(250);
-    if (!server.killed) server.kill("SIGKILL");
+    try {
+      process.kill(-server.pid, "SIGKILL");
+    } catch {
+      server.kill("SIGKILL");
+    }
   }
 }

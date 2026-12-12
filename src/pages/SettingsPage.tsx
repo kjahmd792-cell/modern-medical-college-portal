@@ -12,6 +12,7 @@ const copy = {
     languageDescription: "اختر اللغة المستخدمة في عناصر النظام والإعدادات.",
     arabic: "العربية",
     english: "English",
+    languageNote: "المحتوى الأكاديمي الحالي متوفر بالعربية. اختيار English يطبّق اتجاه اللغة وتسميات صفحة الإعدادات فقط.",
     themeTitle: "مظهر البوابة",
     themeDescription: "اختر المظهر المناسب للاستخدام اليومي.",
     dark: "الوضع الداكن",
@@ -28,6 +29,7 @@ const copy = {
     languageDescription: "Choose the language used by system controls and settings.",
     arabic: "العربية",
     english: "English",
+    languageNote: "Academic content is currently available in Arabic. English currently applies document direction and settings labels only.",
     themeTitle: "Portal appearance",
     themeDescription: "Choose the appearance that suits your daily use.",
     dark: "Dark mode",
@@ -92,6 +94,7 @@ export function SettingsPage({ page }: SettingsPageProps) {
               </button>
             ))}
           </div>
+          <p className="mt-4 rounded-lg bg-background-50 px-3 py-2 font-body text-[11px] leading-relaxed text-foreground-500">{text.languageNote}</p>
         </div>
 
         <div className="rounded-2xl border border-background-200 bg-background-100 p-5 md:p-7">
