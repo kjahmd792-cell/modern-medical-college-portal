@@ -1,4 +1,4 @@
-import { createElement, type ReactNode } from "react";
+import { createElement, useState, type ReactNode } from "react";
 
 type StaticNode = { tag: string; props: Record<string, unknown>; children: Array<StaticNode | string> };
 
@@ -8,7 +8,7 @@ const routes = new Set(["/home/", "/courses/", "/classroom/", "/exams/", "/analy
 const activeClasses = "bg-primary-500/12 text-primary-500";
 const inactiveClasses = "text-foreground-700 hover:bg-background-200/70 hover:text-foreground-950";
 
-function renderNode(node: StaticNode | string, key: string, page: string, inNav = false): ReactNode {
+function renderNode(node: StaticNode | string, key: string, page: string, inNav = false, menuOpen = false, onMenuToggle?: () => void, onMenuClose?: () => void): ReactNode {
   if (typeof node === "string") return node;
   const props = { ...node.props };
   const nav = inNav || node.tag === "nav";
@@ -17,11 +17,50 @@ function renderNode(node: StaticNode | string, key: string, page: string, inNav 
     const base = classes.replace(activeClasses, "").replace(inactiveClasses, "").replace(/\s+/g, " ").trim();
     props.className = `${base} ${props.href === `/${page}/` ? activeClasses : inactiveClasses}`.trim();
   }
-  return createElement(node.tag, { ...props, key }, ...node.children.map((child, index) => renderNode(child, `${key}-${index}`, page, nav)));
+  if (node.tag === "button" && props["aria-label"] === "القائمة") {
+    props["aria-expanded"] = menuOpen;
+    props.onClick = onMenuToggle;
+  }
+  if (node.tag === "a" && typeof props.href === "string" && onMenuClose) {
+    props.onClick = onMenuClose;
+  }
+  return createElement(node.tag, { ...props, key }, ...node.children.map((child, index) => renderNode(child, `${key}-${index}`, page, nav, menuOpen, onMenuToggle, onMenuClose)));
 }
 
 export function SharedHeader({ page }: { page: string }) {
-  return renderNode(headerTree, "header", page);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = () => setMenuOpen(false);
+  const mobileLinks = [
+    ["/home/", "الرئيسية"],
+    ["/courses/", "المقررات"],
+    ["/classroom/", "المحاضرات"],
+    ["/exams/", "الاختبارات"],
+    ["/analytics/", "التحليلات"],
+    ["/dashboard/", "إنجازي"],
+    ["/settings/", "الإعدادات"],
+  ] as const;
+
+  return (
+    <>
+      {renderNode(headerTree, "header", page, false, menuOpen, () => setMenuOpen((open) => !open), closeMenu)}
+      {menuOpen ? (
+        <nav aria-label="التنقل الرئيسي للهاتف" className="border-b border-background-200 bg-background-50 px-4 py-3 shadow-lg xl:hidden">
+          <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-1">
+            {mobileLinks.map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={closeMenu}
+                className={`rounded-lg px-3 py-2.5 font-label text-sm font-semibold transition-colors ${href === `/${page}/` ? activeClasses : inactiveClasses}`}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      ) : null}
+    </>
+  );
 }
 
 export function SharedFooter({ page }: { page: string }) {

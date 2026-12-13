@@ -208,7 +208,26 @@ try {
   }
   await assertNoErrors(browserErrors, "settings React controls");
 
-  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length + 4} buttons and classroom controls.`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${baseUrl}/home/`, { waitUntil: "networkidle" });
+  await waitForRoute(page, "/home/");
+  const menuButton = page.getByRole("button", { name: "القائمة" });
+  await menuButton.click();
+  if ((await menuButton.getAttribute("aria-expanded")) !== "true") {
+    throw new Error("Mobile navigation menu did not open");
+  }
+  const mobileNavigation = page.getByRole("navigation", { name: "التنقل الرئيسي للهاتف" });
+  if (!(await mobileNavigation.isVisible())) throw new Error("Mobile navigation is not visible");
+  await page.evaluate(() => {
+    window.__spaTestDocument = document;
+  });
+  await mobileNavigation.getByRole("link", { name: "الإعدادات" }).click();
+  await waitForRoute(page, "/settings/");
+  if (!(await page.evaluate(() => window.__spaTestDocument === document))) {
+    throw new Error("Mobile navigation caused a full reload");
+  }
+
+  console.log(`SPA navigation test passed: ${routes.length} routes, ${discoveredLinks.size} internal paths, ${anchorTests.length} links, ${buttonTests.length + 5} buttons and classroom controls.`);
 } finally {
   await browser.close();
   if (server) {
