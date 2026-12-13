@@ -98,6 +98,21 @@ try {
     await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
     await waitForRoute(page, route);
 
+    if (route === "/") {
+      const cssState = await page.evaluate(() => {
+        const header = document.querySelector("header");
+        const body = getComputedStyle(document.body);
+        return {
+          headerPosition: header ? getComputedStyle(header).position : "missing",
+          bodyBackground: body.backgroundColor,
+          bodyFont: body.fontFamily,
+        };
+      });
+      if (cssState.headerPosition !== "sticky" || cssState.bodyBackground === "rgba(0, 0, 0, 0)" || !cssState.bodyFont.includes("Cairo")) {
+        throw new Error(`Shared CSS was not applied: ${JSON.stringify(cssState)}`);
+      }
+    }
+
     const pageLinks = await page.locator("a[href]").evaluateAll((links) =>
       links.map((link) => link.getAttribute("href")).filter(Boolean),
     );
