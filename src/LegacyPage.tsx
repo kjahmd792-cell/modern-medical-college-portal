@@ -14,6 +14,8 @@ const pageTitles: Record<string, string> = {
   profile: "الملف الشخصي",
   notifications: "الإشعارات",
   help: "المساعدة والدعم",
+  login: "تسجيل الدخول",
+  logout: "تسجيل الخروج",
 };
 
 type StaticPageProps = { page: string };
@@ -31,6 +33,8 @@ const pageComponents: Record<string, ReturnType<typeof lazy>> = {
   profile: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
   notifications: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
   help: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
+  login: lazy(() => import("./pages/AuthPage").then((module) => ({ default: module.AuthPage }))),
+  logout: lazy(() => import("./pages/AuthPage").then((module) => ({ default: module.AuthPage }))),
 };
 
 const containerClass = "flex min-h-screen flex-col bg-background-50";
