@@ -12,6 +12,9 @@ const pages = new Set([
   'analytics',
   'dashboard',
   'settings',
+  'profile',
+  'notifications',
+  'help',
 ])
 
 function pageFromPath(pathname: string) {

@@ -11,6 +11,9 @@ const pageTitles: Record<string, string> = {
   analytics: "التحليلات",
   dashboard: "لوحة الإنجاز",
   settings: "الإعدادات",
+  profile: "الملف الشخصي",
+  notifications: "الإشعارات",
+  help: "المساعدة والدعم",
 };
 
 type StaticPageProps = { page: string };
@@ -25,6 +28,9 @@ const pageComponents: Record<string, ReturnType<typeof lazy>> = {
   analytics: lazy(() => import("./pages/static/AnalyticsPage").then((module) => ({ default: module.AnalyticsPage }))),
   dashboard: lazy(() => import("./pages/static/DashboardPage").then((module) => ({ default: module.DashboardPage }))),
   settings: lazy(() => import("./pages/SettingsPage").then((module) => ({ default: module.SettingsPage }))),
+  profile: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
+  notifications: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
+  help: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
 };
 
 const containerClass = "flex min-h-screen flex-col bg-background-50";
