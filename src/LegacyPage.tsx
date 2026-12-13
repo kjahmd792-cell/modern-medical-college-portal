@@ -16,6 +16,7 @@ const pageTitles: Record<string, string> = {
   help: "المساعدة والدعم",
   login: "تسجيل الدخول",
   logout: "تسجيل الخروج",
+  register: "إنشاء حساب جديد",
 };
 
 type StaticPageProps = { page: string };
@@ -35,6 +36,7 @@ const pageComponents: Record<string, ReturnType<typeof lazy>> = {
   help: lazy(() => import("./pages/PortalPage").then((module) => ({ default: module.PortalPage }))),
   login: lazy(() => import("./pages/AuthPage").then((module) => ({ default: module.AuthPage }))),
   logout: lazy(() => import("./pages/AuthPage").then((module) => ({ default: module.AuthPage }))),
+  register: lazy(() => import("./pages/AuthPage").then((module) => ({ default: module.AuthPage }))),
 };
 
 const containerClass = "flex min-h-screen flex-col bg-background-50";

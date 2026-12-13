@@ -17,6 +17,7 @@ const pages = new Set([
   'help',
   'login',
   'logout',
+  'register',
 ])
 
 function pageFromPath(pathname: string) {
